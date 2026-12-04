@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Packet Quest: TCP vs. UDP Academy</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top left, #0f172a, #1e293b 55%, #0f172a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    button, input {
+      touch-action: manipulation;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .font-serif-cert {
+      font-family: 'Playfair Display', serif;
+    }
+
+    .font-signature {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    /* Gentle floating idle animation for character */
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(1deg); }
+    }
+    .animate-float {
+      animation: floatIdle 3.2s ease-in-out infinite;
+    }
+
+    /* Happy bounce animation */
+    @keyframes happyBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-18px) scale(1.06); }
+      60% { transform: translateY(-6px) scale(0.98); }
+    }
+    .animate-happy {
+      animation: happyBounce 0.65s ease-out;
+    }
+
+    /* Cartoon Glove Slap Swing */
+    @keyframes gloveSlap {
+      0% { transform: translate(140px, -60px) rotate(45deg) scale(0.5); opacity: 0; }
+      25% { transform: translate(15px, 0px) rotate(-18deg) scale(1.2); opacity: 1; }
+      45% { transform: translate(-10px, 5px) rotate(-32deg) scale(1.15); opacity: 1; }
+      75% { transform: translate(30px, 25px) rotate(10deg) scale(0.95); opacity: 0.8; }
+      100% { transform: translate(120px, 60px) rotate(35deg) scale(0.5); opacity: 0; }
+    }
+    .animate-glove {
+      animation: gloveSlap 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Character Recoil from Slap */
+    @keyframes faceRecoil {
+      0% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-22px) rotate(-14deg) scaleX(0.92); }
+      45% { transform: translateX(12px) rotate(8deg); }
+      65% { transform: translateX(-7px) rotate(-4deg); }
+      85% { transform: translateX(4px) rotate(2deg); }
+      100% { transform: translateX(0) rotate(0deg); }
+    }
+    .animate-recoil {
+      animation: faceRecoil 0.7s ease-out;
+    }
+
+    /* Comic SLAP! Burst Pop */
+    @keyframes comicPop {
+      0% { transform: scale(0) rotate(-15deg); opacity: 0; }
+      30% { transform: scale(1.25) rotate(6deg); opacity: 1; }
+      70% { transform: scale(1) rotate(-3deg); opacity: 1; }
+      100% { transform: scale(0.8) rotate(0deg); opacity: 0; }
+    }
+    .animate-comic-pop {
+      animation: comicPop 0.95s ease-out forwards;
+    }
+
+    /* Dizzy Orbiting Stars */
+    @keyframes dizzyOrbit {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .animate-dizzy {
+      transform-origin: 110px 42px;
+      animation: dizzyOrbit 2.2s linear infinite;
+    }
+
+    /* Packet travel animations */
+    @keyframes packetRight {
+      0% { left: 8%; opacity: 0; transform: scale(0.7); }
+      15% { opacity: 1; transform: scale(1); }
+      85% { opacity: 1; transform: scale(1); }
+      100% { left: 88%; opacity: 0; transform: scale(0.7); }
+    }
+    @keyframes packetLeft {
+      0% { left: 88%; opacity: 0; transform: scale(0.7); }
+      15% { opacity: 1; transform: scale(1); }
+      85% { opacity: 1; transform: scale(1); }
+      100% { left: 8%; opacity: 0; transform: scale(0.7); }
+    }
+    .packet-send {
+      animation: packetRight 1.4s ease-in-out infinite;
+    }
+    .packet-ack {
+      animation: packetLeft 1.4s ease-in-out infinite 0.7s;
+    }
+    .packet-udp-1 {
+      animation: packetRight 0.75s linear infinite;
+    }
+    .packet-udp-2 {
+      animation: packetRight 0.75s linear infinite 0.25s;
+    }
+    .packet-udp-3 {
+      animation: packetRight 0.75s linear infinite 0.5s;
+    }
+
+    /* Custom subtle glass panel */
+    .glass-card {
+      background: rgba(30, 41, 59, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Button bubble lift */
+    .btn-game {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-game:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.015);
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(1px) scale(0.985);
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #certificate-preview-card, #certificate-preview-card * { visibility: visible; }
+      #certificate-preview-card {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500 selection:text-white">
+
+  <!-- Top Navigation & Ambient Controls -->
+  <header class="w-full max-w-5xl mx-auto px-3 sm:px-4 pt-3 sm:pt-5 pb-2 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/25 shrink-0">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-display text-base sm:text-2xl font-bold tracking-tight truncate bg-gradient-to-r from-sky-300 via-indigo-200 to-emerald-300 bg-clip-text text-transparent">
+          Packet Quest: TCP vs. UDP
+        </h1>
+        <p class="text-[11px] sm:text-xs text-slate-400 truncate">Lecturer: <span class="text-slate-200 font-medium">Mr. Tin Htoo Zaw</span></p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+      <!-- Score & Streak Pill -->
+      <div id="hud-stats" class="hidden items-center gap-2 sm:gap-3 px-2.5 sm:px-3.5 py-1.5 rounded-xl sm:rounded-2xl bg-slate-800/80 border border-slate-700/80 text-[11px] sm:text-sm">
+        <span class="flex items-center gap-1 text-emerald-400 font-semibold">
+          <span>★</span> <span id="score-display">0</span>
+        </span>
+        <span class="text-slate-600">|</span>
+        <span class="flex items-center gap-1 text-amber-400 font-semibold">
+          <span>⚡</span> <span id="streak-display">0</span>x
+        </span>
+      </div>
+
+      <!-- Sound Effects Toggle -->
+      <button id="sound-toggle" type="button" class="btn-game px-2.5 sm:px-3.5 py-2 rounded-xl sm:rounded-2xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-md min-h-[40px]" title="Toggle Sound Effects">
+        <span id="sound-icon">🔊</span>
+        <span class="hidden sm:inline" id="sound-label">SFX On</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="w-full max-w-5xl mx-auto px-3 sm:px-4 py-2 sm:py-6">
+
+    <!-- ==================== SCREEN 1: WELCOME / ONBOARDING ==================== -->
+    <section id="welcome-screen" class="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-10 text-center max-w-3xl mx-auto mt-1 sm:mt-4">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-[11px] sm:text-xs font-semibold tracking-wide uppercase mb-3 sm:mb-5">
+        <span>🌐</span> 10 Chapters • Slapstick Mode
+      </div>
+
+      <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mb-2.5 sm:mb-4 leading-tight">
+        Master <span class="text-sky-400">TCP</span> &amp; <span class="text-amber-400">UDP</span> Without Boring Lectures!
+      </h2>
+
+      <p class="text-slate-300 text-xs sm:text-base max-w-2xl mx-auto leading-relaxed mb-4 sm:mb-6">
+        Pick <strong class="text-sky-300">Packet Pete</strong> or <strong class="text-pink-300">Packet Penny</strong> and route internet traffic across 10 chapters! Route right to score—route wrong and watch a comical cartoon <span class="text-rose-400 font-semibold">GLOVE SLAP!</span> 👋💥
+      </p>
+
+      <!-- Character Selection Cards -->
+      <div class="max-w-2xl mx-auto mb-4 sm:mb-6">
+        <label class="block text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+          Choose Your Network Operator:
+        </label>
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
+          <!-- Male Character Card: Packet Pete -->
+          <button id="select-char-pete" type="button" class="btn-game relative rounded-2xl p-3 sm:p-4 bg-sky-950/60 border-2 border-sky-400 ring-2 ring-sky-400/40 text-center sm:text-left flex flex-col sm:flex-row items-center gap-2 sm:gap-4 transition">
+            <span id="badge-selected-pete" class="absolute top-2 right-2 px-1.5 sm:px-2 py-0.5 rounded-full bg-sky-400 text-slate-950 text-[9px] sm:text-[10px] font-extrabold uppercase">Active</span>
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-900/90 border border-sky-500/40 flex items-center justify-center shrink-0 overflow-hidden mt-2 sm:mt-0">
+              <svg class="w-14 h-14 sm:w-16 sm:h-16" viewBox="0 0 220 220" fill="none">
+                <path d="M56 108C56 72 80 50 110 50C140 50 164 72 164 108" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+                <path d="M54 198C54 170 78 158 110 158C142 158 166 170 166 198" fill="#2563EB"/>
+                <rect x="98" y="142" width="24" height="22" rx="8" fill="#FDBA74"/>
+                <rect x="65" y="64" width="90" height="86" rx="42" fill="#FED7AA"/>
+                <path d="M72 78C72 56 94 48 116 52C132 55 148 64 148 80C138 68 122 66 106 68C90 70 80 74 72 78Z" fill="#1E293B"/>
+                <path d="M104 52C108 42 120 40 124 48C118 48 112 50 104 52Z" fill="#1E293B"/>
+                <circle cx="92" cy="105" r="7.5" fill="#0F172A"/>
+                <circle cx="128" cy="105" r="7.5" fill="#0F172A"/>
+                <path d="M98 126Q110 135 122 126" stroke="#0F172A" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <rect x="48" y="96" width="14" height="30" rx="7" fill="#0284C7"/>
+                <rect x="158" y="96" width="14" height="30" rx="7" fill="#0284C7"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-display text-base sm:text-lg font-bold text-sky-300">Packet Pete</div>
+              <div class="text-[11px] sm:text-xs text-slate-300">Male • Blue Suit</div>
+              <div class="hidden sm:block text-[11px] text-sky-400/90 mt-1">Baritone Voice FX</div>
+            </div>
+          </button>
+
+          <!-- Female Character Card: Packet Penny -->
+          <button id="select-char-penny" type="button" class="btn-game relative rounded-2xl p-3 sm:p-4 bg-slate-900/60 hover:bg-purple-950/40 border-2 border-slate-700 hover:border-pink-400/70 text-center sm:text-left flex flex-col sm:flex-row items-center gap-2 sm:gap-4 transition">
+            <span id="badge-selected-penny" class="hidden absolute top-2 right-2 px-1.5 sm:px-2 py-0.5 rounded-full bg-pink-400 text-slate-950 text-[9px] sm:text-[10px] font-extrabold uppercase">Active</span>
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-900/90 border border-pink-500/40 flex items-center justify-center shrink-0 overflow-hidden mt-2 sm:mt-0">
+              <svg class="w-14 h-14 sm:w-16 sm:h-16" viewBox="0 0 220 220" fill="none">
+                <path d="M148 76C174 72 186 98 176 128C168 114 162 98 148 92Z" fill="#4C1D95"/>
+                <path d="M56 108C56 72 80 50 110 50C140 50 164 72 164 108" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+                <path d="M54 198C54 170 78 158 110 158C142 158 166 170 166 198" fill="#7C3AED"/>
+                <rect x="98" y="142" width="24" height="22" rx="8" fill="#FDBA74"/>
+                <rect x="65" y="64" width="90" height="86" rx="42" fill="#FED7AA"/>
+                <path d="M64 114C62 66 86 48 112 50C138 52 158 68 156 114C152 88 142 76 124 74C102 72 84 82 64 114Z" fill="#4C1D95"/>
+                <rect x="130" y="66" width="16" height="6" rx="3" transform="rotate(18 130 66)" fill="#F472B6"/>
+                <circle cx="92" cy="105" r="7.5" fill="#0F172A"/>
+                <circle cx="128" cy="105" r="7.5" fill="#0F172A"/>
+                <path d="M98 126Q110 135 122 126" stroke="#0F172A" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <rect x="48" y="96" width="14" height="30" rx="7" fill="#EC4899"/>
+                <rect x="158" y="96" width="14" height="30" rx="7" fill="#EC4899"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-display text-base sm:text-lg font-bold text-pink-300">Packet Penny</div>
+              <div class="text-[11px] sm:text-xs text-slate-300">Female • Purple Suit</div>
+              <div class="hidden sm:block text-[11px] text-pink-400/90 mt-1">Soprano Voice FX</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Protocol Cheat-Sheet Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-left mb-5 sm:mb-7">
+        <div class="rounded-2xl p-3.5 sm:p-4 bg-sky-950/50 border border-sky-500/30">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-display text-base sm:text-lg font-bold text-sky-300">TCP (Reliable)</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-medium">3-Way Handshake</span>
+          </div>
+          <ul class="text-xs sm:text-sm text-slate-300 space-y-1">
+            <li>✅ 100% delivery &amp; exact packet order</li>
+            <li>🔄 Retransmits lost or corrupted packets</li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl p-3.5 sm:p-4 bg-amber-950/40 border border-amber-500/30">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-display text-base sm:text-lg font-bold text-amber-300">UDP (Fast)</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-medium">Fire &amp; Forget</span>
+          </div>
+          <ul class="text-xs sm:text-sm text-slate-300 space-y-1">
+            <li>⚡ Ultra-low latency, zero setup delay</li>
+            <li>🚀 Streams continuously without waiting</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Student Name Input -->
+      <div class="max-w-md mx-auto mb-5">
+        <label for="student-name-input" class="block text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+          Your Full Name (For Certificate)
+        </label>
+        <input
+          id="student-name-input"
+          type="text"
+          maxlength="42"
+          placeholder="e.g., Aung Kyaw Moe"
+          class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-600 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/30 outline-none text-center text-white font-medium text-base transition"
+        />
+        <p id="name-warning" class="hidden text-rose-400 text-xs mt-1.5">Please enter your name so we can personalize your certificate!</p>
+      </div>
+
+      <button id="start-game-btn" type="button" class="btn-game w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-500 hover:from-sky-400 hover:to-emerald-400 text-white font-display font-bold text-base sm:text-lg shadow-xl shadow-indigo-500/30 inline-flex items-center justify-center gap-2.5 min-h-[52px]">
+        <span>Start Chapter 1</span>
+        <span>🚀</span>
+      </button>
+    </section>
+
+    <!-- ==================== SCREEN 2: GAMEPLAY ARENA ==================== -->
+    <section id="game-screen" class="hidden space-y-3 sm:space-y-5">
+
+      <!-- Chapter Progress Bar -->
+      <div class="glass-card rounded-2xl px-3.5 py-2.5 sm:p-4">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-semibold mb-1.5">
+          <span class="text-sky-300 font-display text-sm sm:text-base" id="chapter-badge">Chapter 1 of 10</span>
+          <span class="text-slate-400" id="progress-percent">10% Complete</span>
+        </div>
+        <div class="w-full h-2.5 sm:h-3 rounded-full bg-slate-900/90 overflow-hidden p-0.5 border border-slate-700/70">
+          <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400 transition-all duration-500" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- Main Split Layout: Compact Mobile Stage + Scenario Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 items-stretch">
+
+        <!-- LEFT COLUMN: Cartoon Character & Live Network Visualizer -->
+        <div id="character-stage-card" class="lg:col-span-5 glass-card rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-center justify-between gap-2 mb-1 sm:mb-2">
+            <div class="flex items-center gap-2">
+              <span id="operator-name-label" class="text-xs font-bold uppercase tracking-wider text-sky-300">Packet Pete</span>
+              <button id="switch-operator-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-slate-300 transition min-h-[30px]" title="Switch Male / Female Character">
+                Switch ⇄
+              </button>
+            </div>
+            <span id="pete-mood-tag" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Ready to Route!
+            </span>
+          </div>
+
+          <!-- Cartoon Stage (Compact height on phones so buttons stay close) -->
+          <div class="relative flex items-center justify-center my-1 sm:my-2 h-40 sm:h-60 select-none">
+            <div id="character-aura" class="absolute w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-sky-500/15 blur-2xl transition-colors duration-300"></div>
+
+            <!-- Packet Pete / Penny Expressive SVG Avatar -->
+            <div id="pete-wrapper" class="relative z-10 animate-float">
+              <svg id="pete-svg" class="w-40 h-40 sm:w-[220px] sm:h-[220px]" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Dizzy Stars (Visible only when slapped!) -->
+                <g id="pete-dizzy-stars" class="hidden animate-dizzy">
+                  <polygon points="75,30 78,37 85,37 79,41 81,48 75,44 69,48 71,41 65,37 72,37" fill="#FBBF24" />
+                  <polygon points="145,30 148,37 155,37 149,41 151,48 145,44 139,48 141,41 135,37 142,37" fill="#38BDF8" />
+                  <circle cx="110" cy="24" r="4" fill="#F472B6" />
+                </g>
+
+                <!-- Penny Back Hair / Ponytail (Hidden for Pete) -->
+                <g id="penny-back-hair" class="hidden">
+                  <path d="M148 74C178 70 192 100 180 134C170 118 164 100 148 92Z" fill="#4C1D95" stroke="#2E1065" stroke-width="2.5" stroke-linejoin="round"/>
+                  <circle cx="152" cy="80" r="7" fill="#F472B6"/>
+                  <path d="M62 104C58 124 64 140 72 146L74 110Z" fill="#4C1D95"/>
+                </g>
+
+                <!-- Headset Band -->
+                <path d="M56 108C56 72 80 50 110 50C140 50 164 72 164 108" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+                <path id="headset-band-accent" d="M60 108C60 75 82 54 110 54C138 54 160 75 160 108" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+
+                <!-- Shoulders / Shirt -->
+                <path id="character-shirt" d="M54 198C54 170 78 158 110 158C142 158 166 170 166 198" fill="#2563EB"/>
+                <path id="character-collar" d="M92 158L110 176L128 158" fill="#1E40AF"/>
+                <!-- Network Badge on Shirt -->
+                <rect x="126" y="174" width="24" height="14" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="1.5"/>
+                <text x="138" y="184" text-anchor="middle" fill="#38BDF8" font-size="7" font-weight="bold" font-family="monospace">NET</text>
+
+                <!-- Neck -->
+                <rect x="98" y="142" width="24" height="22" rx="8" fill="#FDBA74"/>
+
+                <!-- Ears -->
+                <circle cx="62" cy="112" r="11" fill="#FDBA74"/>
+                <circle cx="158" cy="112" r="11" fill="#FDBA74"/>
+
+                <!-- Head Shape -->
+                <rect x="65" y="64" width="90" height="86" rx="42" fill="#FED7AA"/>
+
+                <!-- Pete Hair (Male) -->
+                <g id="pete-hair">
+                  <path d="M72 78C72 56 94 48 116 52C132 55 148 64 148 80C138 68 122 66 106 68C90 70 80 74 72 78Z" fill="#1E293B"/>
+                  <path d="M104 52C108 42 120 40 124 48C118 48 112 50 104 52Z" fill="#1E293B"/>
+                </g>
+
+                <!-- Penny Front Hair & Hairclip (Female) -->
+                <g id="penny-front-hair" class="hidden">
+                  <path d="M65 104C64 64 88 48 114 50C138 52 156 68 155 104C150 82 138 72 120 70C102 68 86 76 65 104Z" fill="#4C1D95"/>
+                  <path d="M84 68C92 78 102 80 112 72" stroke="#6D28D9" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="128" y="65" width="18" height="6" rx="3" transform="rotate(18 128 65)" fill="#F472B6" stroke="#831843" stroke-width="1.2"/>
+                </g>
+
+                <!-- Red Slap Mark on Cheek (Hidden normally) -->
+                <g id="pete-slap-mark" class="hidden opacity-85">
+                  <ellipse cx="132" cy="122" rx="14" ry="10" fill="#FB7185"/>
+                  <line x1="124" y1="118" x2="140" y2="116" stroke="#E11D48" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="123" y1="123" x2="141" y2="122" stroke="#E11D48" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="125" y1="128" x2="139" y2="127" stroke="#E11D48" stroke-width="2" stroke-linecap="round"/>
+                </g>
+
+                <!-- NORMAL / HAPPY EYES -->
+                <g id="pete-eyes-normal">
+                  <circle cx="92" cy="105" r="7.5" fill="#0F172A"/>
+                  <circle cx="94" cy="102.5" r="2.5" fill="#FFFFFF"/>
+                  <circle cx="128" cy="105" r="7.5" fill="#0F172A"/>
+                  <circle cx="130" cy="102.5" r="2.5" fill="#FFFFFF"/>
+                  <g id="penny-lashes" class="hidden">
+                    <path d="M84 101L79 97M86 98L83 93" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M136 101L141 97M134 98L137 93" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+                  </g>
+                  <path d="M82 92Q92 88 100 92" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M120 92Q128 88 138 92" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+                </g>
+
+                <!-- HAPPY STAR/ARC EYES -->
+                <g id="pete-eyes-happy" class="hidden">
+                  <path d="M83 106Q92 95 101 106" stroke="#0F172A" stroke-width="4" stroke-linecap="round" fill="none"/>
+                  <path d="M119 106Q128 95 137 106" stroke="#0F172A" stroke-width="4" stroke-linecap="round" fill="none"/>
+                  <path d="M81 90Q92 84 101 90" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M119 90Q128 84 139 90" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+                </g>
+
+                <!-- SLAPPED DIZZY X-EYES -->
+                <g id="pete-eyes-slapped" class="hidden">
+                  <path d="M86 99L98 111M98 99L86 111" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M122 99L134 111M134 99L122 111" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M82 94L100 89" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M120 89L138 94" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+                </g>
+
+                <!-- MOUTH EXPRESSIONS -->
+                <path id="pete-mouth-normal" d="M98 126Q110 135 122 126" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                <path id="pete-mouth-happy" class="hidden" d="M94 123Q110 142 126 123Z" fill="#E11D48" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
+                <ellipse id="pete-mouth-slapped" class="hidden" cx="110" cy="130" rx="9" ry="11" fill="#7F1D1D" stroke="#0F172A" stroke-width="3"/>
+
+                <!-- Headset Ear Cups & Mic -->
+                <rect id="headset-cup-left" x="48" y="96" width="14" height="30" rx="7" fill="#0284C7" stroke="#0F172A" stroke-width="2.5"/>
+                <rect id="headset-cup-right" x="158" y="96" width="14" height="30" rx="7" fill="#0284C7" stroke="#0F172A" stroke-width="2.5"/>
+                <path d="M55 124Q60 140 86 138" stroke="#334155" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                <circle id="headset-mic-tip" cx="88" cy="138" r="4.5" fill="#38BDF8"/>
+              </svg>
+            </div>
+
+            <!-- GIANT CARTOON GLOVE OVERLAY (Triggered on Wrong Answer) -->
+            <div id="cartoon-glove" class="hidden absolute z-30 pointer-events-none">
+              <svg class="w-28 h-28 sm:w-[150px] sm:h-[150px]" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M45 85C32 72 24 62 30 54C36 46 48 56 56 66L50 32C48 22 58 18 63 28L72 58L76 22C78 12 89 13 89 24L88 58L99 28C103 19 113 23 109 33L99 65L112 44C118 36 126 42 120 51L103 82C96 96 86 106 72 108L56 106C48 102 47 93 45 85Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="4.5" stroke-linejoin="round"/>
+                <rect x="52" y="103" width="44" height="16" rx="6" fill="#F43F5E" stroke="#0F172A" stroke-width="4"/>
+                <line x1="66" y1="74" x2="68" y2="90" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+                <line x1="78" y1="74" x2="78" y2="90" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+                <line x1="90" y1="75" x2="88" y2="90" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <!-- COMIC BOOK "SLAP!" IMPACT BURST -->
+            <div id="comic-burst" class="hidden absolute top-2 sm:top-4 right-2 z-40 pointer-events-none">
+              <div class="relative flex items-center justify-center">
+                <svg class="w-24 h-20 sm:w-[128px] sm:h-[96px]" viewBox="0 0 128 96" fill="none">
+                  <polygon points="64,2 78,22 108,10 98,36 126,48 98,60 110,86 78,74 64,94 50,74 18,86 30,60 2,48 30,36 20,10 50,22" fill="#FACC15" stroke="#0F172A" stroke-width="4" stroke-linejoin="round"/>
+                </svg>
+                <span class="absolute font-display font-extrabold text-rose-600 text-xl sm:text-2xl tracking-wider -rotate-6 drop-shadow">SLAP!</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Packet Transmission Visualizer Box -->
+          <div class="rounded-xl sm:rounded-2xl bg-slate-900/90 border border-slate-700/80 p-2.5 sm:p-3.5">
+            <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-slate-400 mb-1.5">
+              <span class="font-semibold text-slate-300 truncate pr-2" id="visualizer-title">Idle Network Link</span>
+              <span id="visualizer-mode-badge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono shrink-0">STANDBY</span>
+            </div>
+
+            <div class="relative h-9 sm:h-12 flex items-center justify-between px-2 sm:px-3">
+              <div class="z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-indigo-600/30 border border-indigo-400/50 flex items-center justify-center text-xs sm:text-sm" title="Client / Sender">
+                💻
+              </div>
+
+              <div class="flex-1 mx-2 border-t-2 border-dashed border-slate-700 relative h-6 flex items-center" id="packet-track">
+                <span class="text-[10px] sm:text-[11px] text-slate-500 mx-auto">Select a protocol to transmit...</span>
+              </div>
+
+              <div class="z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-600/30 border border-emerald-400/50 flex items-center justify-center text-xs sm:text-sm" title="Server / Receiver">
+                🖥️
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Scenario Details & Decision Arena -->
+        <div class="lg:col-span-7 glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-8 flex flex-col justify-between">
+          <div>
+            <!-- Scenario Icon & Category Header -->
+            <div class="flex items-start gap-3 sm:gap-4 mb-3.5 sm:mb-5">
+              <div id="scenario-icon" class="w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 flex items-center justify-center text-2xl sm:text-4xl shrink-0 shadow-inner">
+                🎮
+              </div>
+              <div class="min-w-0">
+                <div class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 text-[11px] sm:text-xs font-semibold mb-1" id="scenario-tag">
+                  Real-Time Gaming
+                </div>
+                <h3 id="scenario-title" class="font-display text-lg sm:text-3xl font-bold text-white leading-snug">
+                  Scenario Title
+                </h3>
+              </div>
+            </div>
+
+            <!-- Scenario Story & Network Requirement -->
+            <div class="rounded-xl sm:rounded-2xl bg-slate-900/75 border border-slate-700/70 p-3.5 sm:p-5 mb-4 sm:mb-6 space-y-2.5 sm:space-y-3">
+              <p id="scenario-description" class="text-slate-200 text-xs sm:text-base leading-relaxed">
+                Scenario description goes here.
+              </p>
+              <div class="flex items-start sm:items-center gap-2 text-xs sm:text-sm text-sky-300 bg-sky-950/50 border border-sky-500/20 rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5">
+                <span class="shrink-0">💡</span>
+                <span><strong>Priority Goal:</strong> <span id="scenario-goal">Goal text</span></span>
+              </div>
+            </div>
+
+            <!-- Step 1: Protocol Choice Buttons (TCP vs UDP) -->
+            <div id="protocol-choice-container">
+              <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
+                Tap the Best Transport Protocol:
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <button id="btn-choose-tcp" type="button" class="btn-game group text-left p-3.5 sm:p-5 rounded-2xl bg-gradient-to-br from-sky-900/70 to-slate-900/90 hover:from-sky-800/80 hover:to-sky-950/90 border-2 border-sky-500/40 hover:border-sky-400 shadow-lg min-h-[76px]">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-display text-xl sm:text-2xl font-bold text-sky-300 group-hover:text-white">TCP</span>
+                    <span class="text-[11px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg bg-sky-500/20 text-sky-300 font-semibold">Reliable &amp; Ordered</span>
+                  </div>
+                  <p class="text-xs text-slate-300 leading-snug">3-way handshake, ACKs, and retransmission if any packet drops.</p>
+                </button>
+
+                <button id="btn-choose-udp" type="button" class="btn-game group text-left p-3.5 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-900/60 to-slate-900/90 hover:from-amber-800/75 hover:to-amber-950/90 border-2 border-amber-500/40 hover:border-amber-400 shadow-lg min-h-[76px]">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-display text-xl sm:text-2xl font-bold text-amber-300 group-hover:text-white">UDP</span>
+                    <span class="text-[11px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg bg-amber-500/20 text-amber-300 font-semibold">Fast &amp; Low-Latency</span>
+                  </div>
+                  <p class="text-xs text-slate-300 leading-snug">Connectionless datagrams—no handshake delay, no waiting for lost packets.</p>
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 2: Bonus Mechanic Mini-Check -->
+            <div id="bonus-question-container" class="hidden mt-4 sm:mt-5 rounded-2xl bg-indigo-950/50 border border-indigo-400/30 p-3.5 sm:p-4">
+              <div class="flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-indigo-300 mb-2">
+                <span>🧠</span> Bonus Mechanic Check (+50 Pts)
+              </div>
+              <p id="bonus-question-text" class="text-xs sm:text-base font-medium text-white mb-2.5 sm:mb-3"></p>
+              <div id="bonus-options" class="grid grid-cols-1 gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Feedback & Explanation Banner -->
+          <div id="feedback-box" class="hidden mt-4 sm:mt-6 rounded-2xl p-3.5 sm:p-5 border transition-all">
+            <div class="flex items-start gap-2.5 sm:gap-3">
+              <span id="feedback-emoji" class="text-2xl sm:text-3xl shrink-0">🎉</span>
+              <div class="flex-1 min-w-0">
+                <h4 id="feedback-heading" class="font-display text-base sm:text-xl font-bold mb-1">Correct!</h4>
+                <p id="feedback-text" class="text-xs sm:text-sm leading-relaxed text-slate-200"></p>
+              </div>
+            </div>
+
+            <div class="mt-3.5 sm:mt-4 flex flex-col sm:flex-row justify-end gap-2.5 sm:gap-3">
+              <button id="retry-btn" type="button" class="hidden btn-game w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm shadow-md min-h-[44px]">
+                Try Again 🔄
+              </button>
+              <button id="next-chapter-btn" type="button" class="hidden btn-game w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/25 min-h-[46px]">
+                Next Chapter →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: GRADUATION & CERTIFICATE ==================== -->
+    <section id="certificate-screen" class="hidden max-w-4xl mx-auto space-y-4 sm:space-y-6 pb-8 sm:pb-10">
+      <div class="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-8 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-2.5">
+          <span>🏆</span> All 10 Chapters Completed!
+        </div>
+        <h2 class="font-display text-2xl sm:text-4xl font-bold text-white mb-2">
+          Congratulations, <span id="grad-student-name" class="text-sky-300">Student</span>!
+        </h2>
+        <p class="text-slate-300 text-xs sm:text-base mb-4 sm:mb-5">
+          <span id="grad-operator-name" class="font-semibold text-white">Packet Pete</span> survived your routing decisions! Here is your official completion certificate signed by <strong class="text-white">Mr. Tin Htoo Zaw</strong>.
+        </p>
+
+        <!-- Summary Metrics -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 max-w-lg mx-auto mb-5 sm:mb-6">
+          <div class="rounded-xl sm:rounded-2xl bg-slate-900/80 border border-slate-700 p-2.5 sm:p-3">
+            <div class="text-[10px] sm:text-xs text-slate-400">Final Score</div>
+            <div id="final-score" class="font-display text-lg sm:text-2xl font-bold text-emerald-400">1000</div>
+          </div>
+          <div class="rounded-xl sm:rounded-2xl bg-slate-900/80 border border-slate-700 p-2.5 sm:p-3">
+            <div class="text-[10px] sm:text-xs text-slate-400">Accuracy</div>
+            <div id="final-accuracy" class="font-display text-lg sm:text-2xl font-bold text-sky-400">100%</div>
+          </div>
+          <div class="rounded-xl sm:rounded-2xl bg-slate-900/80 border border-slate-700 p-2.5 sm:p-3">
+            <div class="text-[10px] sm:text-xs text-slate-400">Rank</div>
+            <div id="final-rank" class="font-display text-xs sm:text-lg font-bold text-amber-400 mt-0.5 leading-tight">Packet Master</div>
+          </div>
+        </div>
+
+        <!-- Edit Name Option before Download -->
+        <div class="max-w-md mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-5 sm:mb-6">
+          <input id="cert-name-edit" type="text" maxlength="42" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-sm text-white focus:border-sky-400 outline-none text-center sm:text-left" placeholder="Update name on certificate..." />
+          <button id="update-cert-name-btn" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs sm:text-sm font-semibold text-white min-h-[42px]">
+            Update Name
+          </button>
+        </div>
+
+        <!-- Visual Certificate Preview Card -->
+        <div id="certificate-preview-card" class="relative mx-auto max-w-3xl rounded-xl sm:rounded-2xl bg-[#fdfbf7] text-slate-900 p-4 sm:p-10 shadow-2xl border-4 sm:border-8 border-double border-amber-600/80 text-center overflow-hidden">
+          <div class="hidden sm:block absolute top-3 left-3 w-10 h-10 border-t-4 border-l-4 border-sky-800/40"></div>
+          <div class="hidden sm:block absolute top-3 right-3 w-10 h-10 border-t-4 border-r-4 border-sky-800/40"></div>
+          <div class="hidden sm:block absolute bottom-3 left-3 w-10 h-10 border-b-4 border-l-4 border-sky-800/40"></div>
+          <div class="hidden sm:block absolute bottom-3 right-3 w-10 h-10 border-b-4 border-r-4 border-sky-800/40"></div>
+
+          <div class="text-[10px] sm:text-xs font-bold tracking-[0.2em] sm:tracking-[0.25em] uppercase text-sky-800 mb-1.5 sm:mb-2">
+            Packet Quest Network Academy
+          </div>
+          <h3 class="font-serif-cert text-xl sm:text-4xl font-bold text-slate-900 tracking-wide mb-1.5 sm:mb-2">
+            Certificate of Completion
+          </h3>
+          <div class="w-16 sm:w-24 h-1 bg-amber-500 mx-auto rounded-full mb-3.5 sm:mb-5"></div>
+
+          <p class="text-[11px] sm:text-sm text-slate-600 italic mb-1.5 sm:mb-2">This is proudly presented to</p>
+          <div id="cert-display-name" class="font-serif-cert text-xl sm:text-4xl font-bold text-sky-900 border-b-2 border-slate-300 inline-block px-4 sm:px-6 pb-1 mb-3 sm:mb-4 break-words max-w-full">
+            Student Name
+          </div>
+
+          <p class="text-[11px] sm:text-sm text-slate-700 max-w-xl mx-auto leading-relaxed mb-3 sm:mb-4">
+            for successfully completing all <strong>10 Interactive Chapters</strong> of the hands-on networking simulation course:
+          </p>
+          <div class="font-display text-sm sm:text-xl font-bold text-slate-900 mb-4 sm:mb-5">
+            “Mastering TCP &amp; UDP Network Protocols”
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-[10px] sm:text-xs text-slate-600 mb-5 sm:mb-7">
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-semibold" id="cert-badge-score">Score: 1000 pts • Rank: Packet Master</span>
+            <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 font-semibold" id="cert-badge-operator">Operator: Packet Pete</span>
+          </div>
+
+          <!-- Footer Signatures -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 items-center sm:items-end gap-4 sm:gap-6 pt-3 border-t border-slate-200">
+            <div class="text-center order-2 sm:order-1">
+              <div id="cert-date" class="text-xs sm:text-sm font-semibold text-slate-800 pb-1 border-b border-slate-400">Dec 4, 2026</div>
+              <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-500 mt-1">Date Issued</div>
+            </div>
+
+            <!-- Gold Official Seal -->
+            <div class="flex justify-center order-1 sm:order-2">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-amber-600 p-1 shadow-md flex items-center justify-center">
+                <div class="w-full h-full rounded-full border-2 border-dashed border-amber-100 flex flex-col items-center justify-center text-amber-950">
+                  <span class="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-tighter">VERIFIED</span>
+                  <span class="text-sm sm:text-base leading-none">🌐</span>
+                  <span class="text-[7px] sm:text-[8px] font-bold uppercase">TCP • UDP</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-center order-3">
+              <div class="font-signature text-2xl sm:text-3xl text-sky-950 leading-none pb-1 border-b border-slate-400">
+                Tin Htoo Zaw
+              </div>
+              <div class="text-xs font-bold text-slate-800 mt-1">Mr. Tin Htoo Zaw</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-500">Course Lecturer</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Download & Action Buttons -->
+        <div class="mt-5 sm:mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-4">
+          <button id="download-png-btn" type="button" class="btn-game px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-display font-bold text-sm sm:text-base shadow-xl shadow-emerald-500/25 flex items-center justify-center gap-2 min-h-[48px]">
+            <span>⬇️</span> Download Certificate (PNG)
+          </button>
+
+          <button id="print-cert-btn" type="button" class="btn-game px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm sm:text-base flex items-center justify-center gap-2 min-h-[46px]">
+            <span>🖨️</span> Print / Save PDF
+          </button>
+
+          <button id="play-again-btn" type="button" class="btn-game px-5 py-3 rounded-2xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/40 text-indigo-200 font-semibold text-sm sm:text-base min-h-[46px]">
+            Play Again 🔁
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Hidden High-Res Canvas used to generate crisp downloadable PNG certificate -->
+  <canvas id="certificate-canvas" width="1600" height="1130" class="hidden"></canvas>
+
+  <script>
+    /**
+     * ============================================================================
+     * SOUND SYNTHESIZER (Web Audio API - Zero External Audio Files Needed)
+     * ============================================================================
+     */
+    class SoundEffects {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+        this.pitchMultiplier = 1.0; // 1.0 for Pete (Male), 1.32 for Penny (Female)
+      }
+
+      setCharacter(gender) {
+        this.pitchMultiplier = gender === "female" ? 1.32 : 1.0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playSlap() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+
+        // 1. Crisp cartoon slap noise burst
+        const bufferSize = this.ctx.sampleRate * 0.14;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.03));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1100, now);
+        filter.Q.setValueAtTime(1.4, now);
+
+        const noiseGain = this.ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.7, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(this.ctx.destination);
+        noise.start(now);
+
+        // 2. Comical dizzy "BOING-WOBBLE" pitch drop (adjusted by character pitch)
+        const p = this.pitchMultiplier;
+        const osc = this.ctx.createOscillator();
+        const boingGain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(460 * p, now + 0.06);
+        osc.frequency.exponentialRampToValueAtTime(150 * p, now + 0.25);
+        osc.frequency.exponentialRampToValueAtTime(340 * p, now + 0.42);
+        osc.frequency.exponentialRampToValueAtTime(130 * p, now + 0.62);
+
+        boingGain.gain.setValueAtTime(0.22, now + 0.06);
+        boingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.64);
+
+        osc.connect(boingGain);
+        boingGain.connect(this.ctx.destination);
+        osc.start(now + 0.06);
+        osc.stop(now + 0.65);
+      }
+
+      playSuccess() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+
+          gain.gain.setValueAtTime(0.18, now + idx * 0.075);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.28);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.075);
+          osc.stop(now + idx * 0.075 + 0.3);
+        });
+      }
+
+      playClick() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.05);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      }
+    }
+
+    const sfx = new SoundEffects();
+
+    /**
+     * ============================================================================
+     * 10 SCENARIO-BASED CHAPTERS DATA
+     * ============================================================================
+     */
+    const CHAPTERS = [
+      {
+        id: 1,
+        icon: "🎮",
+        tag: "Chapter 1 • Fast-Paced Gaming",
+        title: "Multiplayer Battle Royale Firefight",
+        description: "You are in the final circle of an online FPS tournament! Your character's live coordinates (X, Y, Z) update 60 times every second. If one position packet gets lost 0.2 seconds ago, waiting to resend old coordinates would freeze your screen!",
+        goal: "Ultra-low latency & real-time responsiveness over old packet recovery.",
+        answer: "UDP",
+        explanation: "Fast-paced multiplayer games rely on UDP! Sending fresh player positions immediately matters far more than retransmitting stale coordinates from a split-second ago.",
+        bonus: {
+          question: "Why would TCP cause 'rubber-banding' lag in a fast shooter game?",
+          options: [
+            { text: "Head-of-line blocking pauses newer packets while waiting for lost old packets", correct: true },
+            { text: "TCP packets cannot carry player coordinate numbers", correct: false }
+          ]
+        }
+      },
+      {
+        id: 2,
+        icon: "🏦",
+        tag: "Chapter 2 • FinTech & Banking",
+        title: "Online Bank Wire Transfer",
+        description: "A student transfers $500.00 to pay their university tuition. Imagine if the digit '5' or a decimal point got dropped or scrambled in transit—turning $500.00 into $50000 or failing silently!",
+        goal: "100% data integrity, guaranteed delivery, and strict byte ordering.",
+        answer: "TCP",
+        explanation: "Banking transactions MUST use TCP! TCP guarantees every single byte arrives intact and in the exact order sent, using sequence numbers, checksums, and acknowledgments (ACKs).",
+        bonus: {
+          question: "How does TCP verify that a bank transfer segment was not corrupted in transit?",
+          options: [
+            { text: "Using header checksums and sequence/acknowledgment numbers", correct: true },
+            { text: "By sending every transaction three times via broadcast", correct: false }
+          ]
+        }
+      },
+      {
+        id: 3,
+        icon: "📺",
+        tag: "Chapter 3 • Live Broadcasting",
+        title: "Live World Cup Final Stream",
+        description: "Millions of fans are watching a live penalty shootout! A tiny 1-frame visual glitch on screen is totally fine, as long as the live broadcast doesn't pause for 5 seconds to buffer old video frames.",
+        goal: "Smooth, continuous real-time playback without buffering stalls.",
+        answer: "UDP",
+        explanation: "Live sports and real-time broadcasts use UDP (such as RTP/WebRTC)! Dropping a single frame is barely noticeable, whereas pausing a live match to retransmit missing packets ruins the live experience.",
+        bonus: {
+          question: "What happens in UDP when a video frame packet gets dropped mid-stream?",
+          options: [
+            { text: "UDP ignores the drop and keeps streaming the newest frames immediately", correct: true },
+            { text: "UDP halts the broadcast and sends a NACK request", correct: false }
+          ]
+        }
+      },
+      {
+        id: 4,
+        icon: "📦",
+        tag: "Chapter 4 • Software Distribution",
+        title: "Downloading a 4 GB Game Update (.ZIP)",
+        description: "You're downloading a massive compressed game installer archive. Even a single missing or out-of-order bit inside a ZIP or executable file will corrupt the entire installation!",
+        goal: "Zero packet loss and exact file reconstruction from first byte to last.",
+        answer: "TCP",
+        explanation: "File downloads require TCP! If any segment goes missing along the internet route, TCP detects the missing sequence number and automatically retransmits it until the file is 100% complete.",
+        bonus: {
+          question: "What TCP mechanism prevents a fast server from overwhelming a slower laptop during a big download?",
+          options: [
+            { text: "Flow Control (Sliding Receive Window)", correct: true },
+            { text: "Dropping every second packet automatically", correct: false }
+          ]
+        }
+      },
+      {
+        id: 5,
+        icon: "📞",
+        tag: "Chapter 5 • Unified Communications",
+        title: "Live Video & Voice Call (VoIP)",
+        description: "You're on an international video call with your study group. Conversations need instant back-and-forth flow—nobody wants a 3-second awkward delay every time Wi-Fi hiccups for a millisecond.",
+        goal: "Minimal mouth-to-ear latency for natural real-time conversation.",
+        answer: "UDP",
+        explanation: "VoIP and live video conferencing use UDP! Real-time audio/video prioritizes speed so people don't talk over each other due to retransmission delays.",
+        bonus: {
+          question: "How big is a standard UDP header compared to a minimum TCP header?",
+          options: [
+            { text: "UDP is 8 bytes (super lightweight), while TCP is 20 bytes", correct: true },
+            { text: "UDP is 64 bytes, while TCP is 4 bytes", correct: false }
+          ]
+        }
+      },
+      {
+        id: 6,
+        icon: "📧",
+        tag: "Chapter 6 • Electronic Mail",
+        title: "Sending an Important Email (SMTP)",
+        description: "You just finished writing your final project report and hit 'Send' to email it to your lecturer, Mr. Tin Htoo Zaw. Every paragraph and attachment must arrive completely intact.",
+        goal: "Reliable, complete message delivery—even if the network is briefly busy.",
+        answer: "TCP",
+        explanation: "Email protocols (SMTP, IMAP, POP3) run over TCP! Email isn't a real-time split-second voice call; accuracy and complete delivery of every word matter most.",
+        bonus: {
+          question: "If an email attachment is split into 50 TCP segments that arrive out of order, what does TCP do?",
+          options: [
+            { text: "Reorders them using Sequence Numbers before passing data to the email app", correct: true },
+            { text: "Rejects the entire email and deletes the attachment", correct: false }
+          ]
+        }
+      },
+      {
+        id: 7,
+        icon: "🔍",
+        tag: "Chapter 7 • Internet Infrastructure",
+        title: "Quick DNS Domain Name Lookup",
+        description: "Your browser types 'www.university.edu' and needs its IP address right now! The entire question fits inside a single tiny packet, and the answer fits in one tiny reply packet.",
+        goal: "Instant single-packet request/response without 3-way handshake overhead.",
+        answer: "UDP",
+        explanation: "Standard DNS queries use UDP (Port 53)! Setting up a 3-way TCP handshake just to exchange one tiny 60-byte question and answer would triple the network round-trips.",
+        bonus: {
+          question: "What does a DNS client typically do if its UDP query packet is lost?",
+          options: [
+            { text: "The application simply times out after a moment and sends the UDP query again", correct: true },
+            { text: "The router permanently blocks that website", correct: false }
+          ]
+        }
+      },
+      {
+        id: 8,
+        icon: "🌐",
+        tag: "Chapter 8 • Web & E-Commerce",
+        title: "Loading an HTTPS Online Storefront",
+        description: "You're browsing product pages, images, and checkout forms on an HTTPS website. Missing HTML tags or broken encryption handshake packets would break the entire webpage.",
+        goal: "Ordered, reliable webpage and TLS/HTTPS security delivery.",
+        answer: "TCP",
+        explanation: "Traditional HTTP/1.1 and HTTP/2 web browsing run over TCP! TCP ensures all HTML, CSS, scripts, and TLS security certificates arrive reliably and assemble in order.",
+        bonus: {
+          question: "Which standard TCP port number is used for encrypted HTTPS web traffic?",
+          options: [
+            { text: "Port 443", correct: true },
+            { text: "Port 53", correct: false }
+          ]
+        }
+      },
+      {
+        id: 9,
+        icon: "🌡️",
+        tag: "Chapter 9 • Smart IoT Sensors",
+        title: "Smart Campus Weather Sensor Broadcast",
+        description: "500 battery-powered temperature sensors around campus broadcast a small 20-byte reading every 10 seconds. Keeping battery usage low and avoiding connection state overhead is vital.",
+        goal: "Lightweight 'fire-and-forget' telemetry with minimal power & CPU overhead.",
+        answer: "UDP",
+        explanation: "IoT telemetry sensors love UDP! Maintaining 500 stateful TCP connections drains battery and memory, and if one 10-second reading drops, another arrives 10 seconds later.",
+        bonus: {
+          question: "Why is UDP called 'connectionless'?",
+          options: [
+            { text: "It sends datagrams without establishing or maintaining a session state first", correct: true },
+            { text: "It only works over wireless Wi-Fi and never over Ethernet cables", correct: false }
+          ]
+        }
+      },
+      {
+        id: 10,
+        icon: "🔐",
+        tag: "Chapter 10 • Final Boss: Cloud DevOps",
+        title: "Remote SSH Terminal & SFTP Server Deployment",
+        description: "Final Challenge! You are remotely deploying production code over SSH/SFTP to a cloud server. If a single command character like 'rm -rf ./temp' got scrambled or dropped, disaster would strike!",
+        goal: "Bulletproof session reliability, exact keystroke ordering, and zero corruption.",
+        answer: "TCP",
+        explanation: "SSH and SFTP run strictly over TCP (Port 22)! Remote terminal commands and server deployments demand 100% accuracy and ordered delivery—completing your mastery of TCP vs. UDP!",
+        bonus: {
+          question: "What are the exact three messages exchanged during TCP's 3-Way Handshake?",
+          options: [
+            { text: "SYN → SYN-ACK → ACK", correct: true },
+            { text: "HELLO → PING → DONE", correct: false }
+          ]
+        }
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * GAME STATE & DOM REFERENCES
+     * ============================================================================
+     */
+    const state = {
+      studentName: "",
+      character: "male", // "male" -> Packet Pete, "female" -> Packet Penny
+      currentChapterIdx: 0,
+      score: 0,
+      streak: 0,
+      firstTryCorrectCount: 0,
+      attemptedCurrentChapter: false,
+      protocolSolved: false,
+      bonusSolved: false
+    };
+
+    function getOperatorName() {
+      return state.character === "female" ? "Packet Penny" : "Packet Pete";
+    }
+
+    // Screens
+    const welcomeScreen = document.getElementById("welcome-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const certificateScreen = document.getElementById("certificate-screen");
+
+    // HUD & Controls
+    const hudStats = document.getElementById("hud-stats");
+    const scoreDisplay = document.getElementById("score-display");
+    const streakDisplay = document.getElementById("streak-display");
+    const soundToggle = document.getElementById("sound-toggle");
+    const soundIcon = document.getElementById("sound-icon");
+    const soundLabel = document.getElementById("sound-label");
+
+    // Welcome Inputs
+    const studentNameInput = document.getElementById("student-name-input");
+    const nameWarning = document.getElementById("name-warning");
+    const startGameBtn = document.getElementById("start-game-btn");
+
+    // Progress Elements
+    const chapterBadge = document.getElementById("chapter-badge");
+    const progressPercent = document.getElementById("progress-percent");
+    const progressBar = document.getElementById("progress-bar");
+
+    // Character & Slap Elements
+    const peteWrapper = document.getElementById("pete-wrapper");
+    const operatorNameLabel = document.getElementById("operator-name-label");
+    const switchOperatorBtn = document.getElementById("switch-operator-btn");
+    const peteMoodTag = document.getElementById("pete-mood-tag");
+    const characterAura = document.getElementById("character-aura");
+    const peteHair = document.getElementById("pete-hair");
+    const pennyBackHair = document.getElementById("penny-back-hair");
+    const pennyFrontHair = document.getElementById("penny-front-hair");
+    const pennyLashes = document.getElementById("penny-lashes");
+    const characterShirt = document.getElementById("character-shirt");
+    const characterCollar = document.getElementById("character-collar");
+    const headsetBandAccent = document.getElementById("headset-band-accent");
+    const headsetCupLeft = document.getElementById("headset-cup-left");
+    const headsetCupRight = document.getElementById("headset-cup-right");
+    const headsetMicTip = document.getElementById("headset-mic-tip");
+
+    const peteEyesNormal = document.getElementById("pete-eyes-normal");
+    const peteEyesHappy = document.getElementById("pete-eyes-happy");
+    const peteEyesSlapped = document.getElementById("pete-eyes-slapped");
+    const peteMouthNormal = document.getElementById("pete-mouth-normal");
+    const peteMouthHappy = document.getElementById("pete-mouth-happy");
+    const peteMouthSlapped = document.getElementById("pete-mouth-slapped");
+    const peteDizzyStars = document.getElementById("pete-dizzy-stars");
+    const peteSlapMark = document.getElementById("pete-slap-mark");
+    const cartoonGlove = document.getElementById("cartoon-glove");
+    const comicBurst = document.getElementById("comic-burst");
+
+    // Visualizer Elements
+    const visualizerTitle = document.getElementById("visualizer-title");
+    const visualizerModeBadge = document.getElementById("visualizer-mode-badge");
+    const packetTrack = document.getElementById("packet-track");
+
+    // Scenario Elements
+    const scenarioIcon = document.getElementById("scenario-icon");
+    const scenarioTag = document.getElementById("scenario-tag");
+    const scenarioTitle = document.getElementById("scenario-title");
+    const scenarioDescription = document.getElementById("scenario-description");
+    const scenarioGoal = document.getElementById("scenario-goal");
+    const btnChooseTcp = document.getElementById("btn-choose-tcp");
+    const btnChooseUdp = document.getElementById("btn-choose-udp");
+
+    // Bonus Question Elements
+    const bonusContainer = document.getElementById("bonus-question-container");
+    const bonusQuestionText = document.getElementById("bonus-question-text");
+    const bonusOptions = document.getElementById("bonus-options");
+
+    // Feedback Elements
+    const feedbackBox = document.getElementById("feedback-box");
+    const feedbackEmoji = document.getElementById("feedback-emoji");
+    const feedbackHeading = document.getElementById("feedback-heading");
+    const feedbackText = document.getElementById("feedback-text");
+    const retryBtn = document.getElementById("retry-btn");
+    const nextChapterBtn = document.getElementById("next-chapter-btn");
+
+    /**
+     * ============================================================================
+     * CHARACTER SELECTION & APPEARANCE CONTROLLER (PETE vs PENNY)
+     * ============================================================================
+     */
+    function applyCharacterAppearance(gender) {
+      state.character = gender;
+      sfx.setCharacter(gender);
+
+      const selectPeteCard = document.getElementById("select-char-pete");
+      const selectPennyCard = document.getElementById("select-char-penny");
+      const badgePete = document.getElementById("badge-selected-pete");
+      const badgePenny = document.getElementById("badge-selected-penny");
+
+      if (gender === "female") {
+        selectPennyCard.className = "btn-game relative rounded-2xl p-4 bg-purple-950/60 border-2 border-pink-400 ring-2 ring-pink-400/40 text-left flex items-center gap-4 transition";
+        selectPeteCard.className = "btn-game relative rounded-2xl p-4 bg-slate-900/60 hover:bg-sky-950/40 border-2 border-slate-700 hover:border-sky-400/70 text-left flex items-center gap-4 transition";
+        badgePenny.classList.remove("hidden");
+        badgePete.classList.add("hidden");
+
+        operatorNameLabel.textContent = "Packet Penny";
+        operatorNameLabel.className = "text-xs font-bold uppercase tracking-wider text-pink-300";
+        peteHair.classList.add("hidden");
+        pennyBackHair.classList.remove("hidden");
+        pennyFrontHair.classList.remove("hidden");
+        pennyLashes.classList.remove("hidden");
+        characterShirt.setAttribute("fill", "#7C3AED");
+        characterCollar.setAttribute("fill", "#5B21B6");
+        headsetBandAccent.setAttribute("stroke", "#F472B6");
+        headsetCupLeft.setAttribute("fill", "#EC4899");
+        headsetCupRight.setAttribute("fill", "#EC4899");
+        headsetMicTip.setAttribute("fill", "#F472B6");
+      } else {
+        selectPeteCard.className = "btn-game relative rounded-2xl p-4 bg-sky-950/60 border-2 border-sky-400 ring-2 ring-sky-400/40 text-left flex items-center gap-4 transition";
+        selectPennyCard.className = "btn-game relative rounded-2xl p-4 bg-slate-900/60 hover:bg-purple-950/40 border-2 border-slate-700 hover:border-pink-400/70 text-left flex items-center gap-4 transition";
+        badgePete.classList.remove("hidden");
+        badgePenny.classList.add("hidden");
+
+        operatorNameLabel.textContent = "Packet Pete";
+        operatorNameLabel.className = "text-xs font-bold uppercase tracking-wider text-sky-300";
+        peteHair.classList.remove("hidden");
+        pennyBackHair.classList.add("hidden");
+        pennyFrontHair.classList.add("hidden");
+        pennyLashes.classList.add("hidden");
+        characterShirt.setAttribute("fill", "#2563EB");
+        characterCollar.setAttribute("fill", "#1E40AF");
+        headsetBandAccent.setAttribute("stroke", "#38BDF8");
+        headsetCupLeft.setAttribute("fill", "#0284C7");
+        headsetCupRight.setAttribute("fill", "#0284C7");
+        headsetMicTip.setAttribute("fill", "#38BDF8");
+      }
+    }
+
+    /**
+     * ============================================================================
+     * CHARACTER EXPRESSION & SLAPSTICK ANIMATION CONTROLLER
+     * ============================================================================
+     */
+    function setPeteMood(mood) {
+      peteEyesNormal.classList.add("hidden");
+      peteEyesHappy.classList.add("hidden");
+      peteEyesSlapped.classList.add("hidden");
+      peteMouthNormal.classList.add("hidden");
+      peteMouthHappy.classList.add("hidden");
+      peteMouthSlapped.classList.add("hidden");
+      peteDizzyStars.classList.add("hidden");
+      peteSlapMark.classList.add("hidden");
+
+      peteWrapper.classList.remove("animate-float", "animate-happy", "animate-recoil");
+      void peteWrapper.offsetWidth; // Force reflow to restart animation
+
+      if (mood === "happy") {
+        peteEyesHappy.classList.remove("hidden");
+        peteMouthHappy.classList.remove("hidden");
+        peteWrapper.classList.add("animate-happy");
+        peteMoodTag.textContent = "Awesome Routing! 🎉";
+        peteMoodTag.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+        characterAura.className = "absolute w-48 h-48 rounded-full bg-emerald-500/25 blur-2xl transition-colors duration-300";
+      } else if (mood === "slapped") {
+        peteEyesSlapped.classList.remove("hidden");
+        peteMouthSlapped.classList.remove("hidden");
+        peteDizzyStars.classList.remove("hidden");
+        peteSlapMark.classList.remove("hidden");
+        peteWrapper.classList.add("animate-recoil");
+        peteMoodTag.textContent = "OUCH! Packet Collision! 💫";
+        peteMoodTag.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/25 text-rose-300 border border-rose-400/40";
+        characterAura.className = "absolute w-48 h-48 rounded-full bg-rose-500/30 blur-2xl transition-colors duration-300";
+      } else {
+        peteEyesNormal.classList.remove("hidden");
+        peteMouthNormal.classList.remove("hidden");
+        peteWrapper.classList.add("animate-float");
+        peteMoodTag.textContent = "Ready to Route!";
+        peteMoodTag.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30";
+        characterAura.className = "absolute w-44 h-44 rounded-full bg-sky-500/15 blur-2xl transition-colors duration-300";
+      }
+    }
+
+    function triggerCartoonSlap() {
+      sfx.playSlap();
+      setPeteMood("slapped");
+
+      cartoonGlove.classList.remove("hidden", "animate-glove");
+      comicBurst.classList.remove("hidden", "animate-comic-pop");
+      void cartoonGlove.offsetWidth;
+
+      cartoonGlove.classList.add("animate-glove");
+      comicBurst.classList.add("animate-comic-pop");
+
+      setTimeout(() => {
+        cartoonGlove.classList.add("hidden");
+        comicBurst.classList.add("hidden");
+      }, 950);
+    }
+
+    /**
+     * ============================================================================
+     * LIVE NETWORK PACKET VISUALIZER
+     * ============================================================================
+     */
+    function setVisualizerMode(mode) {
+      if (mode === "TCP") {
+        visualizerTitle.textContent = "TCP Handshake & ACK Stream";
+        visualizerModeBadge.textContent = "TCP • ORDERED";
+        visualizerModeBadge.className = "px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono";
+        packetTrack.innerHTML = `
+          <span class="packet-send absolute px-2 py-0.5 rounded-md bg-sky-400 text-slate-950 font-mono text-[10px] font-bold shadow">DATA #1</span>
+          <span class="packet-ack absolute px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 font-mono text-[10px] font-bold shadow">ACK ✓</span>
+        `;
+      } else if (mode === "UDP") {
+        visualizerTitle.textContent = "UDP High-Speed Datagram Blast";
+        visualizerModeBadge.textContent = "UDP • FAST";
+        visualizerModeBadge.className = "px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono";
+        packetTrack.innerHTML = `
+          <span class="packet-udp-1 absolute w-3.5 h-3.5 rounded-full bg-amber-400 shadow shadow-amber-400/50"></span>
+          <span class="packet-udp-2 absolute w-3.5 h-3.5 rounded-full bg-amber-300 shadow shadow-amber-300/50"></span>
+          <span class="packet-udp-3 absolute w-3.5 h-3.5 rounded-full bg-orange-400 shadow shadow-orange-400/50"></span>
+        `;
+      } else {
+        visualizerTitle.textContent = "Idle Network Link";
+        visualizerModeBadge.textContent = "STANDBY";
+        visualizerModeBadge.className = "px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono";
+        packetTrack.innerHTML = `<span class="text-[11px] text-slate-500 mx-auto">Select a protocol to transmit...</span>`;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * CHAPTER RENDERING & GAMEPLAY LOGIC
+     * ============================================================================
+     */
+    function updateHUD() {
+      scoreDisplay.textContent = state.score;
+      streakDisplay.textContent = state.streak;
+    }
+
+    function loadChapter(idx) {
+      const ch = CHAPTERS[idx];
+      state.attemptedCurrentChapter = false;
+      state.protocolSolved = false;
+      state.bonusSolved = false;
+
+      const pct = Math.round(((idx + 1) / CHAPTERS.length) * 100);
+      chapterBadge.textContent = `Chapter ${ch.id} of ${CHAPTERS.length}`;
+      progressPercent.textContent = `${pct}% Complete`;
+      progressBar.style.width = `${pct}%`;
+
+      scenarioIcon.textContent = ch.icon;
+      scenarioTag.textContent = ch.tag;
+      scenarioTitle.textContent = ch.title;
+      scenarioDescription.textContent = ch.description;
+      scenarioGoal.textContent = ch.goal;
+
+      btnChooseTcp.disabled = false;
+      btnChooseUdp.disabled = false;
+      btnChooseTcp.classList.remove("opacity-50", "ring-2", "ring-emerald-400", "ring-rose-500");
+      btnChooseUdp.classList.remove("opacity-50", "ring-2", "ring-emerald-400", "ring-rose-500");
+
+      bonusContainer.classList.add("hidden");
+      bonusOptions.innerHTML = "";
+      feedbackBox.classList.add("hidden");
+      retryBtn.classList.add("hidden");
+      nextChapterBtn.classList.add("hidden");
+
+      setPeteMood("normal");
+      setVisualizerMode("IDLE");
+    }
+
+    function handleProtocolChoice(chosenProtocol) {
+      if (state.protocolSolved) return;
+
+      const ch = CHAPTERS[state.currentChapterIdx];
+      setVisualizerMode(chosenProtocol);
+
+      if (chosenProtocol === ch.answer) {
+        state.protocolSolved = true;
+        sfx.playSuccess();
+        setPeteMood("happy");
+
+        if (!state.attemptedCurrentChapter) {
+          state.firstTryCorrectCount += 1;
+          state.streak += 1;
+          const streakBonus = Math.min(state.streak * 10, 50);
+          state.score += 100 + streakBonus;
+        } else {
+          state.score += 50;
+        }
+        updateHUD();
+
+        btnChooseTcp.disabled = true;
+        btnChooseUdp.disabled = true;
+        if (chosenProtocol === "TCP") {
+          btnChooseTcp.classList.add("ring-2", "ring-emerald-400");
+          btnChooseUdp.classList.add("opacity-50");
+        } else {
+          btnChooseUdp.classList.add("ring-2", "ring-emerald-400");
+          btnChooseTcp.classList.add("opacity-50");
+        }
+
+        feedbackBox.classList.remove("hidden");
+        feedbackBox.className = "mt-6 rounded-2xl p-4 sm:p-5 border bg-emerald-950/50 border-emerald-500/40";
+        feedbackEmoji.textContent = "🎉";
+        feedbackHeading.textContent = `Spot On! ${ch.answer} is the Right Choice!`;
+        feedbackHeading.className = "font-display text-lg sm:text-xl font-bold mb-1 text-emerald-300";
+        feedbackText.textContent = ch.explanation;
+
+        retryBtn.classList.add("hidden");
+        nextChapterBtn.classList.remove("hidden");
+        nextChapterBtn.textContent = state.currentChapterIdx === CHAPTERS.length - 1
+          ? "Claim My Certificate 🏆"
+          : "Next Chapter →";
+
+        if (ch.bonus) {
+          renderBonusQuestion(ch.bonus);
+        }
+
+        // On smaller mobile screens, smoothly bring feedback/bonus into view
+        if (window.innerWidth < 1024) {
+          setTimeout(() => {
+            feedbackBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }, 150);
+        }
+      } else {
+        state.attemptedCurrentChapter = true;
+        state.streak = 0;
+        state.score = Math.max(0, state.score - 20);
+        updateHUD();
+
+        // On mobile viewports, scroll up briefly so user clearly sees the character get slapped!
+        if (window.innerWidth < 1024) {
+          document.getElementById("character-stage-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        triggerCartoonSlap();
+
+        if (chosenProtocol === "TCP") {
+          btnChooseTcp.classList.add("ring-2", "ring-rose-500");
+        } else {
+          btnChooseUdp.classList.add("ring-2", "ring-rose-500");
+        }
+
+        const otherProtocol = chosenProtocol === "TCP" ? "UDP" : "TCP";
+        feedbackBox.classList.remove("hidden");
+        feedbackBox.className = "mt-6 rounded-2xl p-4 sm:p-5 border bg-rose-950/55 border-rose-500/40";
+        feedbackEmoji.textContent = "💥";
+        feedbackHeading.textContent = `SLAP! Poor ${getOperatorName()}! ${chosenProtocol} Caused Trouble Here!`;
+        feedbackHeading.className = "font-display text-lg sm:text-xl font-bold mb-1 text-rose-300";
+        feedbackText.textContent = `Using ${chosenProtocol} for "${ch.title}" hurts performance! Hint: Think about why ${otherProtocol} fits the priority goal above, then try again!`;
+
+        retryBtn.classList.remove("hidden");
+        nextChapterBtn.classList.add("hidden");
+      }
+    }
+
+    function renderBonusQuestion(bonus) {
+      bonusContainer.classList.remove("hidden");
+      bonusQuestionText.textContent = bonus.question;
+      bonusOptions.innerHTML = "";
+
+      bonus.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-game text-left px-4 py-3 rounded-xl bg-slate-900/80 hover:bg-indigo-900/60 border border-indigo-400/30 text-xs sm:text-sm text-slate-200 font-medium transition";
+        btn.textContent = opt.text;
+
+        btn.addEventListener("click", () => {
+          if (state.bonusSolved) return;
+          if (opt.correct) {
+            state.bonusSolved = true;
+            state.score += 50;
+            updateHUD();
+            sfx.playSuccess();
+            setPeteMood("happy");
+            btn.className = "text-left px-4 py-3 rounded-xl bg-emerald-500/25 border border-emerald-400 text-xs sm:text-sm text-emerald-200 font-semibold";
+            btn.textContent = `✅ ${opt.text} (+50 Bonus Pts!)`;
+            Array.from(bonusOptions.children).forEach(b => b.disabled = true);
+          } else {
+            triggerCartoonSlap();
+            btn.disabled = true;
+            btn.className = "text-left px-4 py-3 rounded-xl bg-rose-500/20 border border-rose-400/50 text-xs sm:text-sm text-rose-300 opacity-75";
+            btn.textContent = `💥 ${opt.text} (Slap! Try the other option)`;
+          }
+        });
+
+        bonusOptions.appendChild(btn);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * CERTIFICATE GENERATION & DOWNLOAD (PNG + PRINT)
+     * ============================================================================
+     */
+    function calculateRank() {
+      if (state.firstTryCorrectCount >= 9) return "Grand Packet Architect";
+      if (state.firstTryCorrectCount >= 7) return "Senior Protocol Engineer";
+      return "Certified Network Router";
+    }
+
+    function getFormattedDate() {
+      const d = new Date();
+      return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    }
+
+    function showCertificateScreen() {
+      gameScreen.classList.add("hidden");
+      certificateScreen.classList.remove("hidden");
+      sfx.playSuccess();
+
+      const accuracyPct = Math.round((state.firstTryCorrectCount / CHAPTERS.length) * 100);
+      const rank = calculateRank();
+      const dateStr = getFormattedDate();
+      const operatorName = getOperatorName();
+
+      document.getElementById("grad-student-name").textContent = state.studentName;
+      document.getElementById("grad-operator-name").textContent = operatorName;
+      document.getElementById("cert-name-edit").value = state.studentName;
+      document.getElementById("cert-display-name").textContent = state.studentName;
+      document.getElementById("final-score").textContent = state.score;
+      document.getElementById("final-accuracy").textContent = `${accuracyPct}%`;
+      document.getElementById("final-rank").textContent = rank;
+      document.getElementById("cert-badge-score").textContent = `Score: ${state.score} pts • First-Try Accuracy: ${accuracyPct}% • Rank: ${rank}`;
+      document.getElementById("cert-badge-operator").textContent = `Operator: ${operatorName}`;
+      document.getElementById("cert-date").textContent = dateStr;
+    }
+
+    function downloadCertificatePNG() {
+      const canvas = document.getElementById("certificate-canvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const accuracyPct = Math.round((state.firstTryCorrectCount / CHAPTERS.length) * 100);
+      const rank = calculateRank();
+      const dateStr = getFormattedDate();
+
+      // 1. Parchment Background
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, "#FFFDF9");
+      bgGrad.addColorStop(1, "#F7F2E7");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Outer Navy & Gold Ornate Double Borders
+      ctx.strokeStyle = "#0F294A";
+      ctx.lineWidth = 18;
+      ctx.strokeRect(44, 44, W - 88, H - 88);
+
+      ctx.strokeStyle = "#D97706";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(68, 68, W - 136, H - 136);
+
+      // Corner Ornaments
+      const corners = [
+        [88, 88, 1, 1],
+        [W - 88, 88, -1, 1],
+        [88, H - 88, 1, -1],
+        [W - 88, H - 88, -1, -1]
+      ];
+      ctx.strokeStyle = "#0369A1";
+      ctx.lineWidth = 5;
+      corners.forEach(([cx, cy, dx, dy]) => {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + 55 * dy);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx + 55 * dx, cy);
+        ctx.stroke();
+      });
+
+      // 3. Header Academy Subtitle
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#0369A1";
+      ctx.font = "bold 24px Inter, sans-serif";
+      ctx.fillText("PACKET QUEST NETWORK ACADEMY", W / 2, 165);
+
+      // 4. Main Certificate Title
+      ctx.fillStyle = "#0F172A";
+      ctx.font = "bold 74px 'Playfair Display', Georgia, serif";
+      ctx.fillText("Certificate of Completion", W / 2, 255);
+
+      // Gold Divider Bar
+      ctx.fillStyle = "#F59E0B";
+      ctx.fillRect(W / 2 - 110, 285, 220, 7);
+
+      // 5. Presentation Line
+      ctx.fillStyle = "#475569";
+      ctx.font = "italic 28px Georgia, serif";
+      ctx.fillText("This certificate is proudly presented to", W / 2, 365);
+
+      // 6. Student Name
+      ctx.fillStyle = "#0C4A6E";
+      ctx.font = "bold 68px 'Playfair Display', Georgia, serif";
+      ctx.fillText(state.studentName, W / 2, 465);
+
+      // Underline beneath student name
+      const nameWidth = Math.min(Math.max(ctx.measureText(state.studentName).width + 120, 480), 1150);
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - nameWidth / 2, 490);
+      ctx.lineTo(W / 2 + nameWidth / 2, 490);
+      ctx.stroke();
+
+      // 7. Course Completion Description
+      ctx.fillStyle = "#334155";
+      ctx.font = "27px Inter, sans-serif";
+      ctx.fillText("for successfully completing all 10 Interactive Chapters of the networking simulation:", W / 2, 560);
+
+      ctx.fillStyle = "#0F172A";
+      ctx.font = "bold 36px Inter, sans-serif";
+      ctx.fillText("“Mastering TCP & UDP Network Protocols”", W / 2, 622);
+
+      // 8. Achievement Pill
+      const operatorName = getOperatorName();
+      const pillText = `Score: ${state.score} pts   •   Accuracy: ${accuracyPct}%   •   Rank: ${rank}   •   Operator: ${operatorName}`;
+      ctx.font = "bold 21px Inter, sans-serif";
+      const pillW = ctx.measureText(pillText).width + 70;
+      ctx.fillStyle = "#FEF3C7";
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(W / 2 - pillW / 2, 665, pillW, 52, 26);
+      } else {
+        ctx.rect(W / 2 - pillW / 2, 665, pillW, 52);
+      }
+      ctx.fill();
+      ctx.strokeStyle = "#F59E0B";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#92400E";
+      ctx.fillText(pillText, W / 2, 699);
+
+      // 9. Footer Columns: Date | Gold Seal | Lecturer Signature
+      const footerY = 930;
+
+      // Left: Date Issued
+      ctx.fillStyle = "#1E293B";
+      ctx.font = "bold 26px Inter, sans-serif";
+      ctx.fillText(dateStr, 360, footerY - 18);
+      ctx.strokeStyle = "#64748B";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(210, footerY);
+      ctx.lineTo(510, footerY);
+      ctx.stroke();
+      ctx.fillStyle = "#64748B";
+      ctx.font = "bold 18px Inter, sans-serif";
+      ctx.fillText("DATE ISSUED", 360, footerY + 32);
+
+      // Center: Official Gold Seal
+      const sealX = W / 2;
+      const sealY = footerY - 25;
+      const sealGrad = ctx.createRadialGradient(sealX - 15, sealY - 15, 10, sealX, sealY, 72);
+      sealGrad.addColorStop(0, "#FDE68A");
+      sealGrad.addColorStop(0.5, "#F59E0B");
+      sealGrad.addColorStop(1, "#B45309");
+      ctx.fillStyle = sealGrad;
+      ctx.beginPath();
+      ctx.arc(sealX, sealY, 70, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#FFFBEB";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.arc(sealX, sealY, 56, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#451A03";
+      ctx.font = "bold 15px Inter, sans-serif";
+      ctx.fillText("VERIFIED", sealX, sealY - 14);
+      ctx.font = "bold 22px Inter, sans-serif";
+      ctx.fillText("TCP • UDP", sealX, sealY + 12);
+      ctx.font = "bold 13px Inter, sans-serif";
+      ctx.fillText("ACADEMY", sealX, sealY + 32);
+
+      // Right: Lecturer Signature (Mr. Tin Htoo Zaw)
+      ctx.fillStyle = "#0C4A6E";
+      ctx.font = "italic 52px 'Great Vibes', Georgia, serif";
+      ctx.fillText("Tin Htoo Zaw", W - 360, footerY - 16);
+
+      ctx.strokeStyle = "#64748B";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(W - 520, footerY);
+      ctx.lineTo(W - 200, footerY);
+      ctx.stroke();
+
+      ctx.fillStyle = "#0F172A";
+      ctx.font = "bold 24px Inter, sans-serif";
+      ctx.fillText("Mr. Tin Htoo Zaw", W - 360, footerY + 32);
+
+      ctx.fillStyle = "#64748B";
+      ctx.font = "bold 17px Inter, sans-serif";
+      ctx.fillText("COURSE LECTURER", W - 360, footerY + 58);
+
+      // Trigger Download
+      const safeFileName = state.studentName.replace(/[^a-z0-9]/gi, "_").replace(/_+/g, "_") || "Student";
+      const link = document.createElement("a");
+      link.download = `TCP_UDP_Certificate_${safeFileName}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    /**
+     * ============================================================================
+     * EVENT LISTENERS
+     * ============================================================================
+     */
+    soundToggle.addEventListener("click", () => {
+      sfx.enabled = !sfx.enabled;
+      soundIcon.textContent = sfx.enabled ? "🔊" : "🔇";
+      soundLabel.textContent = sfx.enabled ? "SFX On" : "SFX Muted";
+      if (sfx.enabled) sfx.playClick();
+    });
+
+    document.getElementById("select-char-pete").addEventListener("click", () => {
+      applyCharacterAppearance("male");
+      sfx.playClick();
+    });
+
+    document.getElementById("select-char-penny").addEventListener("click", () => {
+      applyCharacterAppearance("female");
+      sfx.playClick();
+    });
+
+    switchOperatorBtn.addEventListener("click", () => {
+      const nextGender = state.character === "male" ? "female" : "male";
+      applyCharacterAppearance(nextGender);
+      sfx.playClick();
+    });
+
+    startGameBtn.addEventListener("click", () => {
+      const rawName = studentNameInput.value.trim();
+      if (!rawName) {
+        nameWarning.classList.remove("hidden");
+        studentNameInput.focus();
+        return;
+      }
+      nameWarning.classList.add("hidden");
+      state.studentName = rawName;
+      state.currentChapterIdx = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.firstTryCorrectCount = 0;
+
+      sfx.playClick();
+      welcomeScreen.classList.add("hidden");
+      certificateScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      hudStats.classList.remove("hidden");
+      hudStats.classList.add("flex");
+
+      updateHUD();
+      loadChapter(0);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    studentNameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") startGameBtn.click();
+    });
+
+    btnChooseTcp.addEventListener("click", () => handleProtocolChoice("TCP"));
+    btnChooseUdp.addEventListener("click", () => handleProtocolChoice("UDP"));
+
+    retryBtn.addEventListener("click", () => {
+      sfx.playClick();
+      feedbackBox.classList.add("hidden");
+      retryBtn.classList.add("hidden");
+      btnChooseTcp.classList.remove("ring-2", "ring-rose-500");
+      btnChooseUdp.classList.remove("ring-2", "ring-rose-500");
+      setPeteMood("normal");
+      setVisualizerMode("IDLE");
+    });
+
+    nextChapterBtn.addEventListener("click", () => {
+      sfx.playClick();
+      if (state.currentChapterIdx < CHAPTERS.length - 1) {
+        state.currentChapterIdx += 1;
+        loadChapter(state.currentChapterIdx);
+        if (window.innerWidth < 1024) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      } else {
+        showCertificateScreen();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("update-cert-name-btn").addEventListener("click", () => {
+      const updated = document.getElementById("cert-name-edit").value.trim();
+      if (updated) {
+        state.studentName = updated;
+        document.getElementById("grad-student-name").textContent = updated;
+        document.getElementById("cert-display-name").textContent = updated;
+        sfx.playClick();
+      }
+    });
+
+    document.getElementById("download-png-btn").addEventListener("click", () => {
+      sfx.playSuccess();
+      downloadCertificatePNG();
+    });
+
+    document.getElementById("print-cert-btn").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("play-again-btn").addEventListener("click", () => {
+      sfx.playClick();
+      state.currentChapterIdx = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.firstTryCorrectCount = 0;
+      updateHUD();
+      certificateScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      loadChapter(0);
+    });
+  </script>
+</body>
+</html>
